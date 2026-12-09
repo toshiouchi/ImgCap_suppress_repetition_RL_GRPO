@@ -1,5 +1,9 @@
 # Report on GRPO reinforcement learning for a Viterbi algorithm with repetition suppression in non-autoregressive image captioning incorporating CRF.
 
+# Caution
+
+Following a discussion with Google’s AI model, it has been determined that when calculating 3D cumulative scores (batch_size, group_size, beam_to) from 4D cumulative scores (batch_size, group_size, beam_from, beam_to) using a multinomial distribution, the seed used must be identical across the calculations for sampling data, training data, and reference model data. Currently, the seed is not fixed, which means the program is performing incorrect calculations. I intend to correct the program, re-run the calculations, and provide an updated report once I have the time to do so. Thank you.
+
 ## Introduction
 
 Currently, autoregressive algorithms are used to generate text with generative AI. However, autoregressive algorithms require iterations corresponding to the number of generated tokens, thereby necessitating significant computation time. In contrast, non-autoregressive algorithms do not require iterations based on the word count, allowing for reduced computation time; however, n-gram repetitions tend to appear in the generated captions. The model addressed here for non-autoregressive image captioning consists of CLIP, an mlp_connector, BERT, and a CRF layer.
