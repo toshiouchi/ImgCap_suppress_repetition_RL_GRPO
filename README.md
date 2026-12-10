@@ -2,7 +2,13 @@
 
 # Caution
 
-Following a discussion with Google’s AI model, it has been determined that when calculating 3D cumulative scores (batch_size, group_size, beam_to) from 4D cumulative scores (batch_size, group_size, beam_from, beam_to) using a multinomial distribution, the seed used must be identical across the calculations for sampling data, training data, and reference model data. Currently, the seed is not fixed, which means the program is performing incorrect calculations. I intend to correct the program, re-run the calculations, and provide an updated report once I have the time to do so. Thank you.
+This would have resulted in different token paths and log-probabilities for each phase. However, it turns out this understanding was incorrect. Through our discussion, I learned that the multinomial selection from the 4D cumulative score tensor should only be performed during the sampling data calculation phase. The indices obtained from this multinomial selection are then saved and reused—rather than performing a new multinomial selection—during the training and reference model data calculation phases. Since the cumulative score is calculated using emission probabilities derived from different model parameters for each phase, the selection of the 3D cumulative score from the various 4D cumulative scores is performed using the same index. Consequently, while the resulting token path remains the same, the resulting log-probabilities differ across the phases.
+
+The following graph shows the reward—used as the objective function for a tentative search for optimal parameters—obtained after modifying the program and performing the calculations.
+
+![Screenshot from 2026-12-11 03-11-55.png](https://qiita-image-store.s3.ap-northeast-1.amazonaws.com/0/2958180/3b85b6b6-8638-42b0-ae83-951fd291eee6.png)
+
+As you can see from the light-blue graph, Optuna is successfully identifying parameters that lead to progress in the learning process.
 
 ## Introduction
 
